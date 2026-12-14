@@ -1,5 +1,7 @@
 # SendHQ MCP
 
+[![SendHQ MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/app.sendhq.app/send-hq/badges/score.svg)](https://glama.ai/mcp/connectors/app.sendhq.app/send-hq)
+
 Send transactional email from coding agents using the hosted SendHQ MCP server.
 
 - **Endpoint** — `https://app.sendhq.app/mcp`
