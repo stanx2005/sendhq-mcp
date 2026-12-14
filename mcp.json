@@ -1,0 +1,45 @@
+{
+  "name": "sendhq",
+  "title": "SendHQ MCP",
+  "description": "Send transactional email from coding agents using the hosted SendHQ MCP server.",
+  "version": "1.0.0",
+  "endpoint": "https://app.sendhq.app/mcp",
+  "transport": "streamable-http",
+  "protocolVersions": [
+    "2025-11-25",
+    "2025-06-18"
+  ],
+  "auth": {
+    "type": "bearer",
+    "header": "Authorization",
+    "required": true
+  },
+  "homepage": "https://sendhq.app/ai-agents/",
+  "tools": [
+    {
+      "name": "send_email",
+      "scope": "send",
+      "description": "Queue a real email from a verified domain for delivery. Supply text/html or template_id with variables. Reuse the same idempotency_key and payload for retries within 24 hours. Suppressed recipients get a failed email receipt and consume no send allowance."
+    },
+    {
+      "name": "get_email_status",
+      "scope": "read",
+      "description": "Read an email, including its current status and full event history."
+    },
+    {
+      "name": "list_recent_emails",
+      "scope": "read",
+      "description": "List the most recently accepted emails first. Default 25, maximum 100."
+    },
+    {
+      "name": "list_templates",
+      "scope": "read",
+      "description": "List template IDs, names and required variable names. Pass next_cursor as before for the next page."
+    },
+    {
+      "name": "get_balance",
+      "scope": "read",
+      "description": "Get your plan, trial end, current daily and monthly usage, allowances and subscription status."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+name: Endpoint auth boundary
+
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check that unauthenticated initialize receives the SendHQ Bearer challenge
+        shell: bash
+        run: |
+          # Initialize requires a key, so this only checks HTTPS reachability
+          # and the auth boundary. It cannot verify authenticated initialization.
+          result_dir=$(mktemp -d)
+          trap 'rm -rf "$result_dir"' EXIT
+          status=$(curl --silent --show-error --connect-timeout 10 --max-time 20 \
+            --header 'Content-Type: application/json' \
+            --header 'Accept: application/json, text/event-stream' \
+            --data-binary '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"sendhq-public-health","version":"1.0.0"}}}' \
+            --dump-header "$result_dir/headers" --output "$result_dir/body" \
+            --write-out '%{http_code}' https://app.sendhq.app/mcp)
+          python3 - "$status" "$result_dir" <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          status, directory = sys.argv[1:]
+          if status != "401":
+              raise SystemExit(f"Expected HTTP 401 for initialize without a key, received {status}")
+          directory = pathlib.Path(directory)
+          headers = (directory / "headers").read_text(encoding="iso-8859-1").splitlines()
+          if not any(line.partition(":")[0].lower() == "www-authenticate"
+                     and line.partition(":")[2].strip().lower() == "bearer"
+                     for line in headers):
+              raise SystemExit("Missing WWW-Authenticate: Bearer header")
+
+          expected = {
+              "jsonrpc": "2.0",
+              "id": None,
+              "error": {
+                  "code": -32000,
+                  "message": "A valid API key is required.",
+                  "data": {"type": "invalid_api_key"},
+              },
+          }
+          try:
+              body = json.loads((directory / "body").read_text(encoding="utf-8"))
+          except (UnicodeError, ValueError):
+              raise SystemExit("The endpoint did not return a valid JSON-RPC error") from None
+          if body != expected:
+              raise SystemExit("Unexpected SendHQ authentication response")
+          print("SendHQ MCP endpoint is reachable and requires a Bearer key.")
+          PY
