@@ -40,6 +40,11 @@
       "name": "get_balance",
       "scope": "read",
       "description": "Get your plan, trial end, current daily and monthly usage, allowances and subscription status."
+    },
+    {
+      "name": "diagnose_domain",
+      "scope": "read",
+      "description": "Check the Amazon SES sending DNS records for a domain enrolled in your SendHQ account. Compare expected DKIM and return-path MX and SPF records with public DNS answers, with suggested fixes. This check does not change DNS or verify the domain."
     }
   ]
 }
